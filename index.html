@@ -1,172 +1,217 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Neutica UI — Isbad Proxy Panel</title>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      background: #f3f4f6;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #1e293b;
-      color: white;
-      padding: 20px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: bold;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 20px auto;
-      padding: 20px;
-      background: white;
-      border-radius: 10px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
-
-    .btn {
-      background: #2563eb;
-      color: white;
-      padding: 12px 18px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 16px;
-      margin-bottom: 15px;
-      display: inline-block;
-    }
-
-    .btn:hover {
-      background: #1d4ed8;
-    }
-
-    .server-list {
-      margin-top: 10px;
-    }
-
-    .item {
-      background: #f9fafb;
-      padding: 15px;
-      border-radius: 8px;
-      border: 1px solid #ddd;
-      margin-bottom: 12px;
-    }
-
-    h3 {
-      margin: 0 0 8px;
-      color: #0f172a;
-    }
-
-    textarea {
-      width: 100%;
-      height: 90px;
-      border-radius: 8px;
-      padding: 10px;
-      resize: none;
-      background: #ffffff;
-      border: 1px solid #ccc;
-      font-size: 14px;
-    }
-
-    .copy-btn {
-      background: #10b981;
-      color: white;
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-top: 8px;
-      font-size: 14px;
-    }
-
-    .copy-btn:hover {
-      background: #059669;
-    }
-
-    footer {
-      text-align: center;
-      padding: 15px;
-      margin-top: 20px;
-      font-size: 14px;
-      color: #475569;
-    }
-
-    .loading {
-      animation: spin 1s linear infinite;
-      border: 4px solid #ddd;
-      border-top: 4px solid #2563eb;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      margin: 15px auto;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Isbad Proxy Panel — Premium</title>
+<style>
+  :root{
+    --bg:#f3f4f6;--card:#fff;--accent:#2563eb;--muted:#64748b;--success:#10b981;
+  }
+  [data-theme="dark"]{ --bg:#0b1220; --card:#071022; --accent:#4f46e5; --muted:#9ca3af; --success:#34d399; color:#e6eef8;}
+  body{margin:0;background:var(--bg);font-family:Inter,system-ui,Arial;color:#0f172a}
+  header{background:var(--card);padding:18px 16px;text-align:center;box-shadow:0 1px 6px rgba(2,6,23,.08)}
+  .wrap{max-width:980px;margin:18px auto;padding:16px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .btn{background:var(--accent);color:#fff;padding:10px 12px;border-radius:8px;border:0;cursor:pointer}
+  .btn.secondary{background:#e6eef8;color:#0f172a}
+  .filter{padding:8px;border-radius:8px;border:1px solid #e2e8f0;background:var(--card)}
+  .search{flex:1;min-width:150px;padding:8px;border-radius:8px;border:1px solid #e2e8f0}
+  .stats{margin-top:8px;color:var(--muted);font-size:13px}
+  .list{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .card{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(2,6,23,.04)}
+  .card h4{margin:0 0 8px;font-size:15px}
+  textarea{width:100%;height:96px;border-radius:8px;padding:8px;border:1px solid #e6eef8;background:transparent;color:inherit}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .smallbtn{padding:8px;border-radius:8px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+  .smallbtn.ghost{background:transparent;border:1px solid rgba(2,6,23,.06);color:var(--muted)}
+  .meta{font-size:13px;color:var(--muted)}
+  footer{text-align:center;padding:18px;color:var(--muted)}
+  .toggle{cursor:pointer;padding:8px;border-radius:8px;border:1px solid rgba(2,6,23,.04);background:var(--card)}
+  .ping.good{color:var(--success)} .ping.warn{color:#f59e0b} .ping.bad{color:#ef4444}
+  @media (max-width:420px){ .controls{flex-direction:column} .row{flex-direction:column} }
+</style>
 </head>
+<body data-theme="light">
+<header><strong>Isbad Proxy Panel</strong> — Powered by Neutica API</header>
 
-<body>
-<header>Isbad Proxy Panel — Powered by Neutica API</header>
+<div class="wrap">
+  <div class="controls">
+    <input id="search" class="search" placeholder="Cari protocol, host, atau nama..." />
+    <div style="display:flex;gap:8px">
+      <button id="loadBtn" class="btn">Load Proxy List</button>
+      <button id="copyAll" class="btn secondary">Copy All</button>
+      <button id="downloadTxt" class="btn secondary">Download TXT</button>
+      <button id="downloadClash" class="btn secondary">Download Clash</button>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <select id="protocolFilter" class="filter">
+        <option value="all">All Protocols</option>
+        <option value="vless">VLESS</option>
+        <option value="trojan">Trojan</option>
+        <option value="vmess">VMess</option>
+      </select>
+      <button id="themeToggle" class="toggle">🌙 Dark</button>
+    </div>
+  </div>
 
-<div class="container">
-  <button class="btn" onclick="loadServers()">Load Proxy List</button>
+  <div class="stats" id="stats">Status: belum dimuat</div>
 
-  <div id="serverList" class="server-list"></div>
+  <div class="list" id="list"></div>
 </div>
 
-<footer>© 2025 Isbad VPN UI — Auto Generated</footer>
+<footer>© 2025 Isbad VPN UI</footer>
 
 <script>
-  async function loadServers() {
-    const serverList = document.getElementById("serverList");
-    serverList.innerHTML = `<div class="loading"></div><p style="text-align:center;">Memuat server...</p>`;
+const WORKER_API = "https://weathered-river-83f4.isbadd84.workers.dev"; // <- ganti kalau perlu
 
-    try {
-      // API kamu dari Cloudflare Workers
-      const API_URL = "https://weathered-river-83f4.isbadd84.workers.dev/";
+const $ = id => document.getElementById(id);
+const listEl = $("list");
+const statsEl = $("stats");
+const loadBtn = $("loadBtn");
+const search = $("search");
+const protocolFilter = $("protocolFilter");
+const copyAllBtn = $("copyAll");
+const downloadTxt = $("downloadTxt");
+const downloadClash = $("downloadClash");
+const themeToggle = $("themeToggle");
 
-      const res = await fetch(API_URL);
-      const data = await res.json();
+let serverData = []; // {config,protocol,host,ping}
 
-      serverList.innerHTML = "";
+function render() {
+  listEl.innerHTML = "";
+  const q = search.value.trim().toLowerCase();
+  const proto = protocolFilter.value;
 
-      data.forEach((srv, i) => {
-        const div = document.createElement("div");
-        div.className = "item";
+  let arr = serverData.slice();
 
-        div.innerHTML = `
-          <h3>Server #${i + 1}</h3>
-          <p style="margin-bottom:6px;"><b>Config:</b></p>
-          <textarea id="cfg${i}" readonly>${srv}</textarea>
-          <button class="copy-btn" onclick="copyConfig('cfg${i}')">Copy Config</button>
-        `;
+  if (proto !== "all") arr = arr.filter(i => i.protocol === proto);
+  if (q) arr = arr.filter(i => (i.config + " " + (i.host||"")).toLowerCase().includes(q));
 
-        serverList.appendChild(div);
-      });
+  // sort by ping (null goes to bottom)
+  arr.sort((a,b) => {
+    const ap = a.ping === null ? 99999 : a.ping;
+    const bp = b.ping === null ? 99999 : b.ping;
+    return ap - bp;
+  });
 
-    } catch (e) {
-      serverList.innerHTML = "<p style='color:red;'>Gagal mengambil data dari API.</p>";
-      console.error(e);
-    }
+  if (!arr.length) {
+    listEl.innerHTML = '<div style="grid-column:1/-1;color:#ef4444">Tidak ada server sesuai filter.</div>';
+    return;
   }
 
-  function copyConfig(id) {
-    const textarea = document.getElementById(id);
-    textarea.select();
-    document.execCommand("copy");
-    alert("Config berhasil disalin!");
+  arr.forEach((it, idx) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    const pingClass = it.ping === null ? "bad" : it.ping < 120 ? "good" : (it.ping < 300 ? "warn" : "bad");
+    div.innerHTML = `
+      <h4>Server #${idx+1} <span style="float:right" class="meta">${it.protocol.toUpperCase()} ${it.host?("• " + it.host):""}</span></h4>
+      <textarea readonly>${it.config}</textarea>
+      <div class="row">
+        <button class="smallbtn" onclick="copyText(${idx})">Copy</button>
+        <button class="smallbtn ghost" onclick="showQR('${encodeURIComponent(it.config)}')">Show QR</button>
+        <button class="smallbtn ghost" onclick="openImport(${idx})">Open</button>
+        <div style="margin-left:auto" class="meta">Ping: <span class="ping ${pingClass}">${it.ping === null ? '—' : it.ping+' ms'}</span></div>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function setStatus(s) { statsEl.textContent = "Status: " + s; }
+
+async function loadServers() {
+  setStatus("Memuat...");
+  loadBtn.disabled = true;
+  try {
+    const res = await fetch(WORKER_API + "/list.json");
+    const data = await res.json();
+    serverData = data.items || [];
+    setStatus(`Tersedia ${serverData.length} server — last update ${new Date(data.timestamp).toLocaleString()}`);
+    render();
+  } catch (e) {
+    setStatus("Gagal memuat dari API.");
+    console.error(e);
   }
+  loadBtn.disabled = false;
+}
+
+function copyText(idx) {
+  const txt = listEl.querySelectorAll("textarea")[idx];
+  txt.select();
+  document.execCommand("copy");
+  alert("Config disalin!");
+}
+
+function copyAll() {
+  const text = serverData.map(i => i.config).join("\n");
+  navigator.clipboard.writeText(text).then(()=>alert("Semua config disalin!"));
+}
+
+function downloadFile(filename, content, mime='text/plain') {
+  const blob = new Blob([content], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+async function downloadTxtFunc(){
+  try {
+    const r = await fetch(WORKER_API + "/download.txt");
+    const t = await r.text();
+    downloadFile("proxies.txt", t, "text/plain");
+  } catch (e) { alert("Gagal download"); }
+}
+
+async function downloadClashFunc(){
+  try {
+    const r = await fetch(WORKER_API + "/clash.yaml");
+    const t = await r.text();
+    downloadFile("clash.yaml", t, "text/yaml");
+  } catch (e) { alert("Gagal download"); }
+}
+
+function showQR(encoded) {
+  // use external QR image: qrserver
+  const decoded = decodeURIComponent(encoded);
+  const url = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + encodeURIComponent(decoded);
+  const w = window.open("", "_blank");
+  w.document.write(`<title>QR</title><img src="${url}" alt="QR"/><p style="word-break:break-all">${decoded}</p>`);
+}
+
+function openImport(idx) {
+  // open raw config in new tab (use data: URI)
+  const content = serverData[idx].config;
+  const w = window.open();
+  w.document.write(`<pre>${content}</pre>`);
+}
+
+loadBtn.addEventListener("click", loadServers);
+copyAllBtn.addEventListener("click", copyAll);
+downloadTxt.addEventListener("click", downloadTxtFunc);
+downloadClash.addEventListener("click", downloadClashFunc);
+
+search.addEventListener("input", render);
+protocolFilter.addEventListener("change", render);
+
+themeToggle.addEventListener("click", ()=>{
+  const body = document.body;
+  const cur = body.getAttribute("data-theme");
+  if (cur === "light") {
+    body.setAttribute("data-theme","dark");
+    themeToggle.textContent = "☀️ Light";
+  } else {
+    body.setAttribute("data-theme","light");
+    themeToggle.textContent = "🌙 Dark";
+  }
+});
+
+// Auto load on first open
+loadServers();
 </script>
-
 </body>
 </html>
