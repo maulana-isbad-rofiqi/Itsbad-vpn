@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neutica UI — Isbad Proxy Panel</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #1e293b;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      background: #2563eb;
+      color: white;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 15px;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    .server-list {
+      margin-top: 10px;
+    }
+
+    .item {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      border-radius: 8px;
+      padding: 10px;
+      resize: none;
+      background: #ffffff;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    .copy-btn {
+      background: #10b981;
+      color: white;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .copy-btn:hover {
+      background: #059669;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #475569;
+    }
+
+    .loading {
+      animation: spin 1s linear infinite;
+      border: 4px solid #ddd;
+      border-top: 4px solid #2563eb;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      margin: 15px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body>
+<header>Isbad Proxy Panel — Powered by Neutica API</header>
+
+<div class="container">
+  <button class="btn" onclick="loadServers()">Load Proxy List</button>
+
+  <div id="serverList" class="server-list"></div>
+</div>
+
+<footer>© 2025 Isbad VPN UI — Auto Generated</footer>
+
+<script>
+  async function loadServers() {
+    const serverList = document.getElementById("serverList");
+    serverList.innerHTML = `<div class="loading"></div><p style="text-align:center;">Memuat server...</p>`;
+
+    try {
+      // API kamu dari Cloudflare Workers
+      const API_URL = "https://weathered-river-83f4.isbadd84.workers.dev/";
+
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      serverList.innerHTML = "";
+
+      data.forEach((srv, i) => {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+          <h3>Server #${i + 1}</h3>
+          <p style="margin-bottom:6px;"><b>Config:</b></p>
+          <textarea id="cfg${i}" readonly>${srv}</textarea>
+          <button class="copy-btn" onclick="copyConfig('cfg${i}')">Copy Config</button>
+        `;
+
+        serverList.appendChild(div);
+      });
+
+    } catch (e) {
+      serverList.innerHTML = "<p style='color:red;'>Gagal mengambil data dari API.</p>";
+      console.error(e);
+    }
+  }
+
+  function copyConfig(id) {
+    const textarea = document.getElementById(id);
+    textarea.select();
+    document.execCommand("copy");
+    alert("Config berhasil disalin!");
+  }
+</script>
+
+</body>
+</html>
